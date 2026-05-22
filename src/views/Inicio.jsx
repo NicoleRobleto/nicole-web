@@ -1,10 +1,16 @@
-import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { Container, Nav, Navbar, Offcanvas } from "react-bootstrap";
-import logo from " .. / .. /assets/gato-chino-de-la-suerte.png";
-import { supabase } from ' .. / .. /database/supabaseconfig';
+import React, { useEffect, useState } from "react";
+import { Container, Row, Col, Button } from "react-bootstrap";
 
+const Inicio = () => {
 
-
-
-
+    return (
+        <Container className="mt-3">
+            <Row className="align-ttems-center">
+                <Col>
+                    <h2><i className="bi-house-fill me-2"></i> Inicio</h2>
+                </Col>
+            </Row>
+        </Container>
+    );
+}
+export default Inicio;
