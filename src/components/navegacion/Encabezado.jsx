@@ -76,7 +76,7 @@ const Encabezado = () => {
             className={mostrarMenu ? "color-texto-marca" : "text-white"}
           >
             {mostrarMenu && <i className="bi-house-fill me-2"></i>}
-            <strong>Inicio</strong>
+            <strong>🚀Inicio</strong>
           </Nav.Link>
 
           <Nav.Link
@@ -84,7 +84,7 @@ const Encabezado = () => {
             className={mostrarMenu ? "color-texto-marca" : "text-white"}
           >
             {mostrarMenu && <i className="bi-bookmark-fill me-2"></i>}
-            <strong>Categorías</strong>
+            <strong>🏷Categorías</strong>
           </Nav.Link>
 
           <Nav.Link
@@ -92,7 +92,14 @@ const Encabezado = () => {
             className={mostrarMenu ? "color-texto-marca" : "text-white"}
           >
             {mostrarMenu && <i className="bi-bag-heart-fill me-2"></i>}
-            <strong>Productos</strong>
+            <strong>🛍Productos</strong>
+          </Nav.Link>
+          <Nav.Link
+            onClick={() => manejarNavegacion("/catalogo")}
+            className={mostrarMenu ? "color-texto-marca" : "text-white"}
+          >
+            {mostrarMenu && <i className="bi-bag-heart-fill me-2"></i>}
+            <strong>🛒Catalogo</strong>
           </Nav.Link>
           <Nav.Link
             onClick={cerrarSesion}
@@ -141,7 +148,7 @@ return (
           className="d-inline-block me-2"
         />
         <strong>
-          <h4 className="mb-0">Gatito</h4>
+          <h4 className="mb-0">Cafeteria Gatito</h4>
         </strong>
       </Navbar.Brand>
 

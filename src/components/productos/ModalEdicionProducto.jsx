@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Modal, Form, Button, Row, Col } from "react-bootstrap";
+import { Modal, Form, Button, Row, Col, Image } from "react-bootstrap";
 
 const ModalEdicionProducto = ({
     mostrarModalEdicion,
@@ -10,21 +10,29 @@ const ModalEdicionProducto = ({
     actualizarProducto,
     categorias,
 }) => {
-    const [deshabilitado, setDeshabilitado] = useState(false);
+    const [guardando, setGuardando] = useState(false);
+    const FORM_EDIT_ID = "edicion-producto-form";
 
-    const handleActualizar = async () => {
-        if (deshabilitado) return;
-        setDeshabilitado(true);
-        await actualizarProducto();
-        setDeshabilitado(false);
+    const handleCerrar = () => setMostrarModalEdicion(false);
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (guardando) return;
+
+        setGuardando(true);
+        try {
+            await actualizarProducto();
+        } catch (error) {
+            console.error("Error al actualizar desde el modal:", error);
+        } finally {
+            setGuardando(false);
+        }
     };
-
-    if (!productoEditar) return null;
 
     return (
         <Modal
             show={mostrarModalEdicion}
-            onHide={() => setMostrarModalEdicion(false)}
+            onHide={handleCerrar}
             backdrop="static"
             centered
             size="lg"
@@ -34,20 +42,52 @@ const ModalEdicionProducto = ({
             </Modal.Header>
 
             <Modal.Body>
-                <Form>
+                <Form id={FORM_EDIT_ID} onSubmit={handleSubmit}>
                     <Row>
+                        {/* 1. FILA PRINCIPAL: Nombre (más ancho) y Precio (más angosto) */}
+                        <Col xs={12} md={8}>
+                            <Form.Group className="mb-3">
+                                <Form.Label>Nombre del Producto *</Form.Label>
+                                <Form.Control
+                                    type="text"
+                                    name="nombre_producto"
+                                    value={productoEditar?.nombre_producto || ""}
+                                    onChange={manejoCambioInputEdicion}
+                                    placeholder="Ej. Selva Negra"
+                                    required
+                                />
+                            </Form.Group>
+                        </Col>
+
                         <Col xs={12} md={4}>
+                            <Form.Group className="mb-3">
+                                <Form.Label>Precio (C$) *</Form.Label>
+                                <Form.Control
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    name="precio_venta"
+                                    value={productoEditar?.precio_venta || ""}
+                                    onChange={manejoCambioInputEdicion}
+                                    placeholder="0.00"
+                                    required
+                                />
+                            </Form.Group>
+                        </Col>
+
+                        {/* 2. FILA SECUNDARIA: Categoría */}
+                        <Col xs={12}>
                             <Form.Group className="mb-3">
                                 <Form.Label>Categoría *</Form.Label>
                                 <Form.Select
-                                    name="id_categoria"
-                                    value={productoEditar.id_categoria || ""}
+                                    name="categoria_producto"
+                                    value={productoEditar?.categoria_producto?.toString() || ""}
                                     onChange={manejoCambioInputEdicion}
                                     required
                                 >
-                                    <option value="">Seleccione ...</option>
+                                    <option value="">Seleccione una categoría...</option>
                                     {categorias.map((cat) => (
-                                        <option key={cat.id_categorias} value={cat.id_categorias}>
+                                        <option key={cat.id_categoria} value={cat.id_categoria}>
                                             {cat.nombre_categoria}
                                         </option>
                                     ))}
@@ -55,72 +95,31 @@ const ModalEdicionProducto = ({
                             </Form.Group>
                         </Col>
 
-                        <Col xs={12} md={4}>
-                            <Form.Group className="mb-3">
-                                <Form.Label>Nombre *</Form.Label>
-                                <Form.Control
-                                    type="text"
-                                    name="nombre_producto"
-                                    value={productoEditar.nombre_producto || ""}
-                                    onChange={manejoCambioInputEdicion}
-                                    required
+                        {/* 3. SECCIÓN MULTIMEDIA: Imagen Actual (Izquierda) y Selector de Archivo (Derecha) */}
+                        <Col xs={12} md={3} className="d-flex flex-column align-items-center justify-content-center mb-3">
+                            <Form.Label className="fw-bold small mb-1">Imagen actual</Form.Label>
+                            {productoEditar?.imagenes_productos ? (
+                                <Image
+                                    src={productoEditar.imagenes_productos}
+                                    width="85"
+                                    height="85"
+                                    rounded
+                                    thumbnail
+                                    style={{ objectFit: "cover" }}
+                                    alt="Miniatura"
                                 />
-                            </Form.Group>
+                            ) : (
+                                <div
+                                    className="text-muted border rounded d-flex align-items-center justify-content-center bg-light"
+                                    style={{ width: "85px", height: "85px", fontSize: "0.8rem" }}
+                                >
+                                    Sin imagen
+                                </div>
+                            )}
                         </Col>
 
-                        <Col xs={12} md={4}>
-                            <Form.Group className="mb-3">
-                                <Form.Label>Precio *</Form.Label>
-                                <Form.Control
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    name="precio_producto"
-                                    value={productoEditar.precio_producto || ""}
-                                    onChange={manejoCambioInputEdicion}
-                                    required
-                                />
-                            </Form.Group>
-                        </Col>
-
-                        <Col xs={12} md={4}>
-                            <Form.Group className="mb-3">
-                                <Form.Label>Stock *</Form.Label>
-                                <Form.Control
-                                    type="number"
-                                    min="0"
-                                    name="stock_producto"
-                                    value={productoEditar.stock_producto || ""}
-                                    onChange={manejoCambioInputEdicion}
-                                    required
-                                />
-                            </Form.Group>
-                        </Col>
-
-                        <Col xs={12}>
-                            <Form.Group className="mb-3 text-center">
-                                <Form.Label>Imagen actual</Form.Label>
-                                {productoEditar.imagen_producto ? (
-                                    <div className="mb-2">
-                                        <img
-                                            src={productoEditar.imagen_producto}
-                                            alt="Producto actual"
-                                            style={{
-                                                maxWidth: "120px",
-                                                maxHeight: "120px",
-                                                objectFit: "cover",
-                                                borderRadius: "6px",
-                                            }}
-                                        />
-                                    </div>
-                                ) : (
-                                    <p className="text-muted">Sin imagen</p>
-                                )}
-                            </Form.Group>
-                        </Col>
-
-                        <Col xs={12}>
-                            <Form.Group className="mb-3">
+                        <Col xs={12} md={9} className="d-flex align-items-center">
+                            <Form.Group className="mb-3 w-100">
                                 <Form.Label>Nueva imagen opcional</Form.Label>
                                 <Form.Control
                                     type="file"
@@ -130,15 +129,17 @@ const ModalEdicionProducto = ({
                             </Form.Group>
                         </Col>
 
+                        {/* 4. BLOQUE FINAL: Descripción amplia */}
                         <Col xs={12}>
                             <Form.Group className="mb-3">
                                 <Form.Label>Descripción</Form.Label>
                                 <Form.Control
                                     as="textarea"
-                                    rows={5}
+                                    rows={3}
                                     name="descripcion_producto"
-                                    value={productoEditar.descripcion_producto || ""}
+                                    value={productoEditar?.descripcion_producto || ""}
                                     onChange={manejoCambioInputEdicion}
+                                    placeholder="Detalles, ingredientes o notas del producto..."
                                 />
                             </Form.Group>
                         </Col>
@@ -147,12 +148,16 @@ const ModalEdicionProducto = ({
             </Modal.Body>
 
             <Modal.Footer>
-                <Button variant="secondary" onClick={() => setMostrarModalEdicion(false)}>
+                <Button variant="secondary" onClick={handleCerrar}>
                     Cancelar
                 </Button>
-
-                <Button variant="primary" onClick={handleActualizar} disabled={deshabilitado}>
-                    Actualizar
+                <Button
+                    variant="primary"
+                    type="submit"
+                    form={FORM_EDIT_ID}
+                    disabled={guardando}
+                >
+                    {guardando ? "Guardando..." : "Guardar Cambios"}
                 </Button>
             </Modal.Footer>
         </Modal>
